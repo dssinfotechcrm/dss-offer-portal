@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSS | Offer Letter Portal</title>
+<style>
+:root{font-family:Inter,Arial,sans-serif;color:#172033;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}.shell{display:flex;min-height:100vh}.side{width:245px;background:#111827;color:white;padding:26px 18px}.brand{font-weight:800;font-size:18px;line-height:1.3;margin-bottom:38px}.brand small{display:block;color:#9ca3af;font-size:11px;letter-spacing:2px;margin-top:7px}.nav button{display:block;width:100%;text-align:left;background:transparent;color:#d1d5db;border:0;padding:13px;border-radius:9px;margin:5px 0;cursor:pointer}.nav button.active,.nav button:hover{background:#263449;color:white}.main{flex:1;padding:30px;max-width:1400px;margin:auto;width:100%}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.muted{color:#667085;font-size:14px}.card{background:white;border:1px solid #e6eaf0;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #10182808}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stat strong{display:block;font-size:28px;margin-top:8px}.btn{border:0;border-radius:9px;padding:11px 16px;background:#1769e0;color:white;font-weight:650;cursor:pointer}.btn.secondary{background:#e9eef7;color:#24324a}.btn.danger{background:#b42318}.btn:disabled{opacity:.5;cursor:not-allowed}input,select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;margin:6px 0 14px;background:white}label{font-size:13px;font-weight:650;color:#344054}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:9px;background:#eff6ff;color:#1849a9;margin:12px 0;font-size:13px}.error{background:#fef3f2;color:#b42318}.success{background:#ecfdf3;color:#027a48}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px;border-bottom:1px solid #eaecf0}th{color:#667085}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.pill{background:#eef4ff;color:#3538cd;padding:5px 9px;border-radius:30px;font-size:12px}@media(max-width:760px){.shell{display:block}.side{width:100%;padding:16px}.brand{margin-bottom:12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto}.main{padding:16px}.stats,.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login" class="main" style="max-width:460px;padding-top:10vh">
+ <div class="card">
+  <div class="brand" style="color:#172033">DATA STATIC SOLUTION<small style="color:#667085">HR MANAGEMENT</small></div>
+  <h1>Offer Letter Portal</h1><p class="muted">Sign in with your authorized administrator account.</p>
+  <form id="loginForm"><label>Email</label><input id="email" type="email" required value="mweird007@gmail.com"><label>Password</label><input id="password" type="password" required><button class="btn" style="width:100%">Sign in</button></form>
+  <div id="loginMsg" class="notice hidden"></div>
+ </div>
+</div>
+<div id="app" class="shell hidden">
+ <aside class="side"><div class="brand">DATA STATIC SOLUTION<small>OFFER LETTER PORTAL</small></div><div class="nav">
+  <button class="active" data-page="dashboard">Dashboard</button><button data-page="single">Create Single</button><button data-page="bulk">Bulk Upload</button><button data-page="history">Saved Letters</button>
+ </div><button id="logout" class="btn secondary" style="width:100%;margin-top:24px">Sign out</button></aside>
+ <main class="main">
+  <div class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="muted">Create and manage employee offer letters</div></div><span class="pill">Admin</span></div>
+  <section id="dashboard" class="page">
+   <div class="stats"><div class="card stat">Employees<strong id="employeeCount">0</strong></div><div class="card stat">Saved letters<strong id="letterCount">0</strong></div><div class="card stat">Output format<strong>Word (.docx)</strong></div></div>
+   <div class="card"><h2>Welcome to DSS Offer Letter Generator</h2><p class="muted">Create one letter manually or upload an Excel/CSV file to generate multiple editable Word documents.</p><div class="row"><button class="btn" data-go="single">Create a letter</button><button class="btn secondary" data-go="bulk">Upload Excel / CSV</button></div></div>
+   <div class="notice">First-time setup: open <b>config.js</b> and add your Supabase Project URL and anon/public key before using the portal. Never use the service_role key in this website.</div>
+  </section>
+  <section id="single" class="page hidden"><div class="card"><h2>Employee details</h2><form id="singleForm"><div class="grid">
+   <div><label>Employee name *</label><input name="employee_name" required></div><div><label>Offer letter date *</label><input name="offer_date" type="date" required></div>
+   <div><label>Date of joining *</label><input name="date_of_joining" type="date" required></div><div><label>Joining deadline</label><input name="joining_deadline" type="date"></div>
+   <div><label>Designation *</label><input name="designation" required placeholder="e.g. HR Executive, Team Leader"></div><div><label>Department *</label><input name="department" required placeholder="e.g. HR, Operations, MIS"></div>
+   <div><label>Process</label><input name="process" placeholder="e.g. Inbound Customer Support"></div><div><label>Reporting to</label><input name="reporting_to" value="Team Leader / Operations Manager"></div>
+   <div><label>Fixed monthly salary (INR) *</label><input name="fixed_salary" type="number" min="0" required></div><div><label>Monthly incentive (INR)</label><input name="incentive" type="number" min="0" value="0"></div>
+   <div><label>Maximum monthly earnings (INR)</label><input name="maximum_earnings" type="number" min="0"></div><div><label>Reporting time</label><input name="reporting_time" value="10:00 AM"></div>
+  </div><button class="btn">Save & Generate Word Letter</button></form><div id="singleMsg" class="notice hidden"></div></div></section>
+  <section id="bulk" class="page hidden"><div class="card"><h2>Bulk Excel / CSV upload</h2><p class="muted">One employee per row. Required column headers are shown below. Excel (.xlsx) and CSV are supported.</p><div class="notice">Required: employee_name, offer_date, date_of_joining, designation, department, fixed_salary. Optional: joining_deadline, process, reporting_to, incentive, maximum_earnings, reporting_time.</div><input id="bulkFile" type="file" accept=".csv,.xlsx,.xls"><div class="row"><button id="downloadSample" class="btn secondary">Download sample CSV</button><button id="generateBulk" class="btn" disabled>Generate Word letters</button></div><div id="bulkMsg" class="notice hidden"></div></div></section>
+  <section id="history" class="page hidden"><div class="card"><div class="row"><h2>Saved offer letters</h2><button id="refresh" class="btn secondary right">Refresh</button></div><div style="overflow:auto"><table><thead><tr><th>Employee</th><th>Designation</th><th>Department</th><th>Created</th><th>File</th></tr></thead><tbody id="historyRows"><tr><td colspan="5">No records loaded</td></tr></tbody></table></div></div></section>
+ </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="config.js"></script>
+<script>
+let sb=null, parsedRows=[];
+const $=id=>document.getElementById(id);
+function msg(id,text,kind=''){const e=$(id);e.textContent=text;e.className='notice '+kind;e.classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+function val(o,k){return o[k]??''}
+function dateFmt(v){if(!v)return '';const d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString('en-GB')}
+function money(v){return '₹'+Number(v||0).toLocaleString('en-IN')}
+function safeName(s){return String(s||'Employee').trim().replace(/[^a-z0-9_-]+/gi,'_')}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('pageTitle').textContent=({dashboard:'Dashboard',single:'Create Single Offer Letter',bulk:'Bulk Upload',history:'Saved Letters'})[page];if(page==='history')loadHistory()}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+async function init(){if(!window.DSS_SUPABASE_URL||!window.DSS_SUPABASE_ANON_KEY||window.DSS_SUPABASE_URL.includes('YOUR_')){msg('loginMsg','Setup required: add your Supabase URL and anon/public key in config.js.');return}sb=window.supabase.createClient(window.DSS_SUPABASE_URL,window.DSS_SUPABASE_ANON_KEY);const {data}=await sb.auth.getSession();if(data.session)showApp()}
+function showApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');loadStats()}
+$('loginForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;hide('loginMsg');const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)msg('loginMsg',error.message,'error');else showApp()};
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function loadStats(){const a=await sb.from('employees').select('id',{count:'exact',head:true});const b=await sb.from('offer_letters').select('id',{count:'exact',head:true});$('employeeCount').textContent=a.count??0;$('letterCount').textContent=b.count??0}
+function formObj(form){return Object.fromEntries(new FormData(form).entries())}
+function normalize(r){const o={};Object.keys(r).forEach(k=>o[String(k).trim().toLowerCase().replace(/[^\w]+/g,'_')]=r[k]);return o}
+function validate(r){return ['employee_name','offer_date','date_of_joining','designation','department','fixed_salary'].filter(k=>r[k]===undefined||r[k]==='').map(k=>k)}
+async function createDoc(r){const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle}=docx;
+ const line=(text,bold=false,size=20)=>new Paragraph({children:[new TextRun({text:String(text??''),bold,size,font:'Arial'})],spacing:{after:100}});
+ const heading=(text)=>new Paragraph({children:[new TextRun({text,bold:true,size:24,font:'Arial'})],alignment:AlignmentType.CENTER,spacing:{before:180,after:220}});
+ const rows=[['Designation',r.designation],['Process',r.process],['Department',r.department],['Reporting To',r.reporting_to],['Date of Joining',dateFmt(r.date_of_joining)]];
+ const comp=[['Fixed Monthly Salary',money(r.fixed_salary)],['Performance-Linked Incentive (up to)',money(r.incentive)],['Maximum Monthly Earnings',money(r.maximum_earnings||Number(r.fixed_salary||0)+Number(r.incentive||0))]];
+ const p=[heading('DATA STATIC SOLUTION'),line('Web: datastatic.in     Email: info@datastatic.in',false,18),line('Plot No. 68 Ground Floor, Institutional Area, Sector 32, Gurugram, Haryana – 122001',false,18),heading('OFFER LETTER'),line('Date: '+dateFmt(r.offer_date)),line('To, '+r.employee_name),line('Subject: Offer of Employment',true),line('We are pleased to offer you the position of '+r.designation+' at Data Static Solution, subject to the following terms and conditions.')];
+ const makeTable=(data)=>new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:data.map(([a,b])=>new TableRow({children:[a,b].map(t=>new TableCell({children:[line(t,true,18)],width:{size:50,type:WidthType.PERCENTAGE}}))}))});
+ p.push(makeTable(rows),heading('MONTHLY COMPENSATION'),makeTable(comp),line('Incentive eligibility: The incentive is performance-linked and payable against defined productivity, quality, attendance and customer-satisfaction parameters.'),heading('KEY TERMS & CONDITIONS'));
+ ['Working hours, shifts and weekly offs will be as per the company roster and operational requirements.','You must complete the prescribed training and comply with company policies, process guidelines and confidentiality requirements.','The notice period will be 30 days, as per company policy.','Salary will be processed through the monthly payroll cycle, subject to applicable deductions and statutory requirements.','Your reporting time will be '+(r.reporting_time||'10:00 AM')+'; regular working hours will be as per your assigned shift and roster.','This offer letter is subject to the successful completion and clearance of the required Training Certification.','If you fail to join by '+dateFmt(r.joining_deadline||r.date_of_joining)+' this offer will stand cancelled.'].forEach(t=>p.push(line('• '+t,false,18)));
+ p.push(line('Please sign below as confirmation of your acceptance. We look forward to welcoming you to Data Static Solution.'),line(''),line('Candidate Signature: ____________________'),line('For DATA STATIC SOLUTION',true),line('Authorized Signatory'));
+ const doc=new Document({sections:[{properties:{page:{margin:{top:900,right:900,bottom:900,left:900}}},children:p}]});return await Packer.toBlob(doc)}
+async function saveAndGenerate(r){const missing=validate(r);if(missing.length)throw new Error('Missing required fields: '+missing.join(', '));r.fixed_salary=Number(r.fixed_salary);r.incentive=Number(r.incentive||0);r.maximum_earnings=Number(r.maximum_earnings||r.fixed_salary+r.incentive);
+ const {data:emp,error:ee}=await sb.from('employees').insert(r).select().single();if(ee)throw ee;
+ const blob=await createDoc(r),name=safeName(r.employee_name)+'_Offer_Letter.docx',path=emp.id+'/'+name;
+ const {error:up}=await sb.storage.from('offer-letters').upload(path,blob,{contentType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',upsert:true});if(up)throw up;
+ const {error:le}=await sb.from('offer_letters').insert({employee_id:emp.id,file_name:name,file_path:path,file_format:'docx'});if(le)throw le;
+ return {name,blob}}
+$('singleForm').onsubmit=async e=>{e.preventDefault();try{const r=formObj(e.target);const out=await saveAndGenerate(r);downloadBlob(out.blob,out.name);msg('singleMsg','Word letter created and saved successfully.','success');e.target.reset();loadStats()}catch(err){msg('singleMsg',err.message||String(err),'error')}};
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+$('downloadSample').onclick=()=>{const csv='employee_name,offer_date,date_of_joining,joining_deadline,designation,department,process,reporting_to,fixed_salary,incentive,maximum_earnings,reporting_time\nRahul Sharma,2026-12-01,2026-12-05,2026-12-05,Telecaller,Operations,Inbound Customer Support,Team Leader,18000,3000,21000,10:00 AM';downloadBlob(new Blob([csv],{type:'text/csv'}),'DSS_Offer_Letter_Sample.csv')};
+$('bulkFile').onchange=async e=>{const f=e.target.files[0];parsedRows=[];$('generateBulk').disabled=true;if(!f)return;try{const buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array'});parsedRows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}).map(normalize);msg('bulkMsg',parsedRows.length+' rows found. Check column headers, then generate.','success');$('generateBulk').disabled=!parsedRows.length}catch(err){msg('bulkMsg','Could not read file: '+err.message,'error')}};
+$('generateBulk').onclick=async()=>{const zip=new JSZip();let ok=0,fail=[];for(let i=0;i<parsedRows.length;i++){try{const out=await saveAndGenerate(parsedRows[i]);zip.file(out.name,out.blob);ok++}catch(e){fail.push('Row '+(i+2)+': '+e.message)}}if(ok){const blob=await zip.generateAsync({type:'blob'});downloadBlob(blob,'DSS_Offer_Letters.zip')}msg('bulkMsg',ok+' letters generated. '+(fail.length?'Errors: '+fail.join(' | '):'All rows completed.'),fail.length?'error':'success');loadStats()};
+async function loadHistory(){const {data,error}=await sb.from('offer_letters').select('id,file_name,file_path,created_at,employees(employee_name,designation,department)').order('created_at',{ascending:false}).limit(100);const body=$('historyRows');body.innerHTML='';if(error){body.innerHTML='<tr><td colspan="5">'+error.message+'</td></tr>';return}if(!data.length){body.innerHTML='<tr><td colspan="5">No saved letters yet</td></tr>';return}data.forEach(x=>{const tr=document.createElement('tr');const emp=Array.isArray(x.employees)?x.employees[0]:x.employees;[emp?.employee_name||'—',emp?.designation||'—',emp?.department||'—',new Date(x.created_at).toLocaleDateString(),x.file_name].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});const td=document.createElement('td');const b=document.createElement('button');b.className='btn secondary';b.textContent='Download';b.onclick=async()=>{const {data,error}=await sb.storage.from('offer-letters').createSignedUrl(x.file_path,60);if(error)alert(error.message);else window.open(data.signedUrl,'_blank')};td.appendChild(b);tr.appendChild(td);body.appendChild(tr)})}
+$('refresh').onclick=loadHistory;init();
+</script>
+</body></html>
