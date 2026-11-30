@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -203,14 +204,33 @@ function val(o, k) {
   return o[k] ?? '';
 }
 
+/* Date format: DD/MM/YYYY */
 function dateFmt(v) {
   if (!v) return '';
-  const d = new Date(v + 'T00:00:00');
-  return isNaN(d) ? v : d.toLocaleDateString('en-GB');
+
+  const s = String(v).trim();
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const [y, m, d] = s.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  const d = new Date(s + 'T00:00:00');
+  return isNaN(d) ? s : [
+    String(d.getDate()).padStart(2, '0'),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    d.getFullYear()
+  ].join('/');
 }
 
+/* Offer letter date format: DD-MM-YYYY */
+function offerDateFmt(v) {
+  return dateFmt(v).replace(/\//g, '-');
+}
+
+/* Amount only. The Word template already contains the ₹ sign. */
 function money(v) {
-  return '₹' + Number(v || 0).toLocaleString('en-IN');
+  return Number(v || 0).toLocaleString('en-IN');
 }
 
 function safeName(s) {
@@ -220,15 +240,18 @@ function safeName(s) {
 function go(page) {
   document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
   $(page).classList.remove('hidden');
+
   document.querySelectorAll('[data-page]').forEach(x => {
     x.classList.toggle('active', x.dataset.page === page);
   });
+
   $('pageTitle').textContent = ({
     dashboard: 'Dashboard',
     single: 'Create Single Offer Letter',
     bulk: 'Bulk Upload',
     history: 'Saved Letters'
   })[page];
+
   if (page === 'history') loadHistory();
 }
 
@@ -256,10 +279,12 @@ async function init() {
   );
 
   const { data, error } = await sb.auth.getSession();
+
   if (error) {
     msg('loginMsg', error.message, 'error');
     return;
   }
+
   if (data.session) showApp();
 }
 
@@ -272,6 +297,7 @@ function showApp() {
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
   if (!sb) return;
+
   hide('loginMsg');
 
   const { error } = await sb.auth.signInWithPassword({
@@ -294,6 +320,7 @@ $('logout').onclick = async () => {
 async function loadStats() {
   const a = await sb.from('employees').select('id', { count: 'exact', head: true });
   const b = await sb.from('offer_letters').select('id', { count: 'exact', head: true });
+
   $('employeeCount').textContent = a.count ?? 0;
   $('letterCount').textContent = b.count ?? 0;
 }
@@ -309,28 +336,35 @@ function excelDate(value) {
   if (typeof value === 'number') {
     const d = XLSX.SSF.parse_date_code(value);
     if (!d) return null;
+
     return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
   }
 
   const s = String(value).trim();
+
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
 
   const match = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+
   if (match) {
     return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
   }
+
   return s;
 }
 
 /* Normalize Excel column headers */
 function normalize(r) {
   const o = {};
+
   Object.keys(r).forEach(k => {
     o[String(k).trim().toLowerCase().replace(/[^\w]+/g, '_')] = r[k];
   });
+
   ['offer_date', 'date_of_joining', 'joining_deadline'].forEach(k => {
     o[k] = excelDate(o[k]);
   });
+
   return o;
 }
 
@@ -346,9 +380,43 @@ function validate(r) {
   ].filter(k => r[k] === undefined || r[k] === null || r[k] === '');
 }
 
+/* Replace the joining deadline in the existing Word paragraph.
+   This also handles Word splitting the sentence into multiple text runs. */
+function replaceJoiningDeadline(xml, deadline) {
+  return xml.replace(/<w:p\b[\s\S]*?<\/w:p>/g, paragraph => {
+    if (!paragraph.includes('fail to join by')) return paragraph;
+
+    let firstTextRun = true;
+
+    return paragraph.replace(/(<w:t\b[^>]*>)([\s\S]*?)(<\/w:t>)/g,
+      (match, openTag, content, closeTag) => {
+        if (firstTextRun) {
+          firstTextRun = false;
+          return openTag +
+            xmlEscape('• If you fail to join by ' + deadline + ' this offer will stand cancelled.') +
+            closeTag;
+        }
+
+        return openTag + closeTag;
+      }
+    );
+  });
+}
+
+function xmlEscape(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 /* MASTER WORD TEMPLATE GENERATOR */
 async function createDoc(r) {
-  const templateUrl = 'https://raw.githubusercontent.com/dssinfotechcrm/dss-offer-portal/main/DSS_Offer_Letter_Master_Template.docx';
+  const templateUrl =
+    'https://raw.githubusercontent.com/dssinfotechcrm/dss-offer-portal/main/DSS_Offer_Letter_Master_Template.docx';
+
   const response = await fetch(templateUrl);
 
   if (!response.ok) {
@@ -358,26 +426,28 @@ async function createDoc(r) {
   const zip = await JSZip.loadAsync(await response.arrayBuffer());
 
   const replacements = {
-    '{{offer_date}}': dateFmt(r.offer_date),
+    '{{offer_date}}': offerDateFmt(r.offer_date),
     '{{employee_name}}': val(r, 'employee_name'),
     '{{designation}}': val(r, 'designation'),
     '{{process}}': val(r, 'process'),
     '{{department}}': val(r, 'department'),
     '{{reporting_to}}': val(r, 'reporting_to'),
     '{{date_of_joining}}': dateFmt(r.date_of_joining),
+
+    /* No ₹ here because the Word template already has ₹ before these fields. */
     '{{fixed_salary}}': money(r.fixed_salary),
     '{{incentive}}': money(r.incentive),
-    '{{maximum_earnings}}': money(r.maximum_earnings || Number(r.fixed_salary || 0) + Number(r.incentive || 0)),
-    '{{reporting_time}}': val(r, 'reporting_time') || '10:00 AM',
-    '{{joining_deadline}}': dateFmt(r.joining_deadline || r.date_of_joining)
+
+    /* Maximum earnings has no ₹ sign in the Word template. */
+    '{{maximum_earnings}}': money(
+      r.maximum_earnings ||
+      Number(r.fixed_salary || 0) + Number(r.incentive || 0)
+    ),
+
+    '{{reporting_time}}': val(r, 'reporting_time') || '10:00 AM'
   };
 
-  const xmlEscape = value => String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+  const deadline = dateFmt(r.joining_deadline || r.date_of_joining);
 
   const xmlFiles = Object.keys(zip.files).filter(
     name => /^word\/(document|header[0-9]*|footer[0-9]*)\.xml$/.test(name)
@@ -388,6 +458,11 @@ async function createDoc(r) {
 
     for (const [placeholder, value] of Object.entries(replacements)) {
       xml = xml.split(placeholder).join(xmlEscape(value));
+    }
+
+    /* Update the joining deadline while preserving the original paragraph formatting. */
+    if (fileName === 'word/document.xml' && deadline) {
+      xml = replaceJoiningDeadline(xml, deadline);
     }
 
     zip.file(fileName, xml);
@@ -402,6 +477,7 @@ async function createDoc(r) {
 /* Save employee and offer letter */
 async function saveAndGenerate(r) {
   const missing = validate(r);
+
   if (missing.length) {
     throw new Error('Missing required fields: ' + missing.join(', '));
   }
@@ -409,7 +485,9 @@ async function saveAndGenerate(r) {
   r.joining_deadline = r.joining_deadline || null;
   r.fixed_salary = Number(r.fixed_salary);
   r.incentive = Number(r.incentive || 0);
-  r.maximum_earnings = Number(r.maximum_earnings || r.fixed_salary + r.incentive);
+  r.maximum_earnings = Number(
+    r.maximum_earnings || r.fixed_salary + r.incentive
+  );
 
   const { data: emp, error: ee } = await sb
     .from('employees')
@@ -442,19 +520,25 @@ async function saveAndGenerate(r) {
     });
 
   if (le) throw le;
+
   return { name, blob };
 }
 
 /* Single offer letter */
 $('singleForm').onsubmit = async e => {
   e.preventDefault();
+
   try {
     const r = formObj(e.target);
     const out = await saveAndGenerate(r);
+
     downloadBlob(out.blob, out.name);
+
     msg('singleMsg', 'Word letter created and saved successfully.', 'success');
+
     e.target.reset();
     loadStats();
+
   } catch (err) {
     msg('singleMsg', err.message || String(err), 'error');
   }
@@ -463,9 +547,11 @@ $('singleForm').onsubmit = async e => {
 /* Download file */
 function downloadBlob(blob, name) {
   const a = document.createElement('a');
+
   a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
+
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
@@ -475,27 +561,36 @@ $('downloadSample').onclick = () => {
     'employee_name,offer_date,date_of_joining,joining_deadline,designation,department,process,reporting_to,fixed_salary,incentive,maximum_earnings,reporting_time\n' +
     'Rahul Sharma,2026-12-01,2026-12-05,2026-12-05,Telecaller,Operations,Inbound Customer Support,Team Leader,18000,3000,21000,10:00 AM';
 
-  downloadBlob(new Blob([csv], { type: 'text/csv' }), 'DSS_Offer_Letter_Sample.csv');
+  downloadBlob(
+    new Blob([csv], { type: 'text/csv' }),
+    'DSS_Offer_Letter_Sample.csv'
+  );
 };
 
 /* Read Excel / CSV file */
 $('bulkFile').onchange = async e => {
   const f = e.target.files[0];
+
   parsedRows = [];
   $('generateBulk').disabled = true;
   hide('bulkMsg');
+
   if (!f) return;
 
   try {
     const buf = await f.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array' });
 
-    if (!wb.SheetNames.length) throw new Error('No worksheet found in this file.');
+    if (!wb.SheetNames.length) {
+      throw new Error('No worksheet found in this file.');
+    }
 
     const sheet = wb.Sheets[wb.SheetNames[0]];
     const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-    if (!rawRows.length) throw new Error('No employee data found in the first worksheet.');
+    if (!rawRows.length) {
+      throw new Error('No employee data found in the first worksheet.');
+    }
 
     parsedRows = rawRows.map(normalize);
 
@@ -515,12 +610,18 @@ $('bulkFile').onchange = async e => {
       throw new Error('Missing column headers: ' + missingHeaders.join(', '));
     }
 
-    msg('bulkMsg', parsedRows.length + ' employee rows found. Check your data, then click Generate Word letters.', 'success');
+    msg(
+      'bulkMsg',
+      parsedRows.length + ' employee rows found. Check your data, then click Generate Word letters.',
+      'success'
+    );
+
     $('generateBulk').disabled = false;
 
   } catch (err) {
     parsedRows = [];
     $('generateBulk').disabled = true;
+
     msg('bulkMsg', 'Could not read file: ' + err.message, 'error');
   }
 };
@@ -544,8 +645,10 @@ $('generateBulk').onclick = async () => {
   for (let i = 0; i < parsedRows.length; i++) {
     try {
       const out = await saveAndGenerate(parsedRows[i]);
+
       zip.file((i + 1) + '_' + out.name, out.blob);
       ok++;
+
     } catch (e) {
       fail.push('Row ' + (i + 2) + ': ' + (e.message || String(e)));
     }
@@ -564,10 +667,12 @@ $('generateBulk').onclick = async () => {
         : 'All rows completed successfully.');
 
     msg('bulkMsg', report, fail.length ? 'error' : 'success');
+
     loadStats();
 
   } catch (err) {
     msg('bulkMsg', 'ZIP creation failed: ' + err.message, 'error');
+
   } finally {
     button.disabled = false;
     button.textContent = 'Generate Word letters';
@@ -613,6 +718,7 @@ async function loadHistory() {
 
     const td = document.createElement('td');
     const b = document.createElement('button');
+
     b.className = 'btn secondary';
     b.textContent = 'Download';
 
@@ -635,6 +741,7 @@ async function loadHistory() {
 }
 
 $('refresh').onclick = loadHistory;
+
 init();
 </script>
 
