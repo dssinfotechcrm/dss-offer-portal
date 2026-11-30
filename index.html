@@ -1,11 +1,9 @@
-
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DSS | Offer Letter Portal</title>
-
 <style>
 :root{font-family:Inter,Arial,sans-serif;color:#172033;background:#f4f6fa}
 *{box-sizing:border-box}
@@ -52,7 +50,6 @@ th{color:#667085}
 }
 </style>
 </head>
-
 <body>
 
 <div id="login" class="main" style="max-width:460px;padding-top:10vh">
@@ -63,41 +60,33 @@ th{color:#667085}
     </div>
     <h1>Offer Letter Portal</h1>
     <p class="muted">Sign in with your authorized administrator account.</p>
-
     <form id="loginForm">
       <label>Email</label>
       <input id="email" type="email" required value="mweird007@gmail.com">
-
       <label>Password</label>
       <input id="password" type="password" required>
-
       <button class="btn" style="width:100%">Sign in</button>
     </form>
-
     <div id="loginMsg" class="notice hidden"></div>
   </div>
 </div>
 
 <div id="app" class="shell hidden">
-
   <aside class="side">
     <div class="brand">
       DATA STATIC SOLUTION
       <small>OFFER LETTER PORTAL</small>
     </div>
-
     <div class="nav">
       <button class="active" data-page="dashboard">Dashboard</button>
       <button data-page="single">Create Single</button>
       <button data-page="bulk">Bulk Upload</button>
       <button data-page="history">Saved Letters</button>
     </div>
-
     <button id="logout" class="btn secondary" style="width:100%;margin-top:24px">Sign out</button>
   </aside>
 
   <main class="main">
-
     <div class="top">
       <div>
         <h1 id="pageTitle">Dashboard</h1>
@@ -107,101 +96,44 @@ th{color:#667085}
     </div>
 
     <section id="dashboard" class="page">
-
       <div class="stats">
         <div class="card stat">Employees<strong id="employeeCount">0</strong></div>
         <div class="card stat">Saved letters<strong id="letterCount">0</strong></div>
         <div class="card stat">Output format<strong>Word (.docx)</strong></div>
       </div>
-
       <div class="card">
         <h2>Welcome to DSS Offer Letter Generator</h2>
         <p class="muted">Create one letter manually or upload an Excel/CSV file to generate multiple editable Word documents.</p>
-
         <div class="row">
           <button class="btn" data-go="single">Create a letter</button>
           <button class="btn secondary" data-go="bulk">Upload Excel / CSV</button>
         </div>
       </div>
-
       <div class="notice">
         First-time setup: open config.js and add your Supabase Project URL and anon/public key before using the portal. Never use the service_role key in this website.
       </div>
-
     </section>
 
     <section id="single" class="page hidden">
       <div class="card">
         <h2>Employee details</h2>
-
         <form id="singleForm">
           <div class="grid">
-
-            <div>
-              <label>Employee name *</label>
-              <input name="employee_name" required>
-            </div>
-
-            <div>
-              <label>Offer letter date *</label>
-              <input name="offer_date" type="date" required>
-            </div>
-
-            <div>
-              <label>Date of joining *</label>
-              <input name="date_of_joining" type="date" required>
-            </div>
-
-            <div>
-              <label>Joining deadline</label>
-              <input name="joining_deadline" type="date">
-            </div>
-
-            <div>
-              <label>Designation *</label>
-              <input name="designation" required placeholder="e.g. HR Executive, Team Leader">
-            </div>
-
-            <div>
-              <label>Department *</label>
-              <input name="department" required placeholder="e.g. HR, Operations, MIS">
-            </div>
-
-            <div>
-              <label>Process</label>
-              <input name="process" placeholder="e.g. Inbound Customer Support">
-            </div>
-
-            <div>
-              <label>Reporting to</label>
-              <input name="reporting_to" value="Team Leader / Operations Manager">
-            </div>
-
-            <div>
-              <label>Fixed monthly salary (INR) *</label>
-              <input name="fixed_salary" type="number" min="0" required>
-            </div>
-
-            <div>
-              <label>Monthly incentive (INR)</label>
-              <input name="incentive" type="number" min="0" value="0">
-            </div>
-
-            <div>
-              <label>Maximum monthly earnings (INR)</label>
-              <input name="maximum_earnings" type="number" min="0">
-            </div>
-
-            <div>
-              <label>Reporting time</label>
-              <input name="reporting_time" value="10:00 AM">
-            </div>
-
+            <div><label>Employee name *</label><input name="employee_name" required></div>
+            <div><label>Offer letter date *</label><input name="offer_date" type="date" required></div>
+            <div><label>Date of joining *</label><input name="date_of_joining" type="date" required></div>
+            <div><label>Joining deadline</label><input name="joining_deadline" type="date"></div>
+            <div><label>Designation *</label><input name="designation" required placeholder="e.g. HR Executive, Team Leader"></div>
+            <div><label>Department *</label><input name="department" required placeholder="e.g. HR, Operations, MIS"></div>
+            <div><label>Process</label><input name="process" placeholder="e.g. Inbound Customer Support"></div>
+            <div><label>Reporting to</label><input name="reporting_to" value="Team Leader / Operations Manager"></div>
+            <div><label>Fixed monthly salary (INR) *</label><input name="fixed_salary" type="number" min="0" required></div>
+            <div><label>Monthly incentive (INR)</label><input name="incentive" type="number" min="0" value="0"></div>
+            <div><label>Maximum monthly earnings (INR)</label><input name="maximum_earnings" type="number" min="0"></div>
+            <div><label>Reporting time</label><input name="reporting_time" value="10:00 AM"></div>
           </div>
-
           <button class="btn">Save & Generate Word Letter</button>
         </form>
-
         <div id="singleMsg" class="notice hidden"></div>
       </div>
     </section>
@@ -209,53 +141,38 @@ th{color:#667085}
     <section id="bulk" class="page hidden">
       <div class="card">
         <h2>Bulk Excel / CSV upload</h2>
-
         <p class="muted">One employee per row. Required column headers are shown below. Excel (.xlsx) and CSV are supported.</p>
-
         <div class="notice">
           Required: employee_name, offer_date, date_of_joining, designation, department, fixed_salary.
           Optional: joining_deadline, process, reporting_to, incentive, maximum_earnings, reporting_time.
         </div>
-
         <input id="bulkFile" type="file" accept=".csv,.xlsx,.xls">
-
         <div class="row">
           <button id="downloadSample" class="btn secondary">Download sample CSV</button>
           <button id="generateBulk" class="btn" disabled>Generate Word letters</button>
         </div>
-
         <div id="bulkMsg" class="notice hidden"></div>
       </div>
     </section>
 
     <section id="history" class="page hidden">
       <div class="card">
-
         <div class="row">
           <h2>Saved offer letters</h2>
           <button id="refresh" class="btn secondary right">Refresh</button>
         </div>
-
         <div style="overflow:auto">
           <table>
             <thead>
-              <tr>
-                <th>Employee</th>
-                <th>Designation</th>
-                <th>Department</th>
-                <th>Created</th>
-                <th>File</th>
-              </tr>
+              <tr><th>Employee</th><th>Designation</th><th>Department</th><th>Created</th><th>File</th></tr>
             </thead>
             <tbody id="historyRows">
               <tr><td colspan="5">No records loaded</td></tr>
             </tbody>
           </table>
         </div>
-
       </div>
     </section>
-
   </main>
 </div>
 
@@ -303,18 +220,15 @@ function safeName(s) {
 function go(page) {
   document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
   $(page).classList.remove('hidden');
-
   document.querySelectorAll('[data-page]').forEach(x => {
     x.classList.toggle('active', x.dataset.page === page);
   });
-
   $('pageTitle').textContent = ({
     dashboard: 'Dashboard',
     single: 'Create Single Offer Letter',
     bulk: 'Bulk Upload',
     history: 'Saved Letters'
   })[page];
-
   if (page === 'history') loadHistory();
 }
 
@@ -342,12 +256,10 @@ async function init() {
   );
 
   const { data, error } = await sb.auth.getSession();
-
   if (error) {
     msg('loginMsg', error.message, 'error');
     return;
   }
-
   if (data.session) showApp();
 }
 
@@ -359,9 +271,7 @@ function showApp() {
 
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
-
   if (!sb) return;
-
   hide('loginMsg');
 
   const { error } = await sb.auth.signInWithPassword({
@@ -384,7 +294,6 @@ $('logout').onclick = async () => {
 async function loadStats() {
   const a = await sb.from('employees').select('id', { count: 'exact', head: true });
   const b = await sb.from('offer_letters').select('id', { count: 'exact', head: true });
-
   $('employeeCount').textContent = a.count ?? 0;
   $('letterCount').textContent = b.count ?? 0;
 }
@@ -399,37 +308,29 @@ function excelDate(value) {
 
   if (typeof value === 'number') {
     const d = XLSX.SSF.parse_date_code(value);
-
     if (!d) return null;
-
     return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
   }
 
   const s = String(value).trim();
-
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
 
   const match = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-
   if (match) {
     return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
   }
-
   return s;
 }
 
 /* Normalize Excel column headers */
 function normalize(r) {
   const o = {};
-
   Object.keys(r).forEach(k => {
     o[String(k).trim().toLowerCase().replace(/[^\w]+/g, '_')] = r[k];
   });
-
   ['offer_date', 'date_of_joining', 'joining_deadline'].forEach(k => {
     o[k] = excelDate(o[k]);
   });
-
   return o;
 }
 
@@ -445,147 +346,70 @@ function validate(r) {
   ].filter(k => r[k] === undefined || r[k] === null || r[k] === '');
 }
 
-/* Word document generator */
+/* MASTER WORD TEMPLATE GENERATOR */
 async function createDoc(r) {
-  const {
-    Document,
-    Packer,
-    Paragraph,
-    TextRun,
-    Table,
-    TableRow,
-    TableCell,
-    WidthType,
-    AlignmentType
-  } = docx;
+  const templateUrl = 'https://raw.githubusercontent.com/dssinfotechcrm/dss-offer-portal/main/DSS_Offer_Letter_Master_Template.docx';
+  const response = await fetch(templateUrl);
 
-  const line = (text, bold = false, size = 20) =>
-    new Paragraph({
-      children: [
-        new TextRun({
-          text: String(text ?? ''),
-          bold,
-          size,
-          font: 'Arial'
-        })
-      ],
-      spacing: { after: 100 }
-    });
+  if (!response.ok) {
+    throw new Error('Could not load the DSS master Word template. HTTP ' + response.status);
+  }
 
-  const heading = text =>
-    new Paragraph({
-      children: [
-        new TextRun({
-          text,
-          bold: true,
-          size: 24,
-          font: 'Arial'
-        })
-      ],
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 180, after: 220 }
-    });
+  const zip = await JSZip.loadAsync(await response.arrayBuffer());
 
-  const rows = [
-    ['Designation', r.designation],
-    ['Process', r.process],
-    ['Department', r.department],
-    ['Reporting To', r.reporting_to],
-    ['Date of Joining', dateFmt(r.date_of_joining)]
-  ];
+  const replacements = {
+    '{{offer_date}}': dateFmt(r.offer_date),
+    '{{employee_name}}': val(r, 'employee_name'),
+    '{{designation}}': val(r, 'designation'),
+    '{{process}}': val(r, 'process'),
+    '{{department}}': val(r, 'department'),
+    '{{reporting_to}}': val(r, 'reporting_to'),
+    '{{date_of_joining}}': dateFmt(r.date_of_joining),
+    '{{fixed_salary}}': money(r.fixed_salary),
+    '{{incentive}}': money(r.incentive),
+    '{{maximum_earnings}}': money(r.maximum_earnings || Number(r.fixed_salary || 0) + Number(r.incentive || 0)),
+    '{{reporting_time}}': val(r, 'reporting_time') || '10:00 AM',
+    '{{joining_deadline}}': dateFmt(r.joining_deadline || r.date_of_joining)
+  };
 
-  const comp = [
-    ['Fixed Monthly Salary', money(r.fixed_salary)],
-    ['Performance-Linked Incentive (up to)', money(r.incentive)],
-    ['Maximum Monthly Earnings', money(r.maximum_earnings || Number(r.fixed_salary || 0) + Number(r.incentive || 0))]
-  ];
+  const xmlEscape = value => String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 
-  const p = [
-    heading('DATA STATIC SOLUTION'),
-    line('Web: datastatic.in     Email: info@datastatic.in', false, 18),
-    line('Plot No. 68 Ground Floor, Institutional Area, Sector 32, Gurugram, Haryana – 122001', false, 18),
-    heading('OFFER LETTER'),
-    line('Date: ' + dateFmt(r.offer_date)),
-    line('To, ' + r.employee_name),
-    line('Subject: Offer of Employment', true),
-    line('We are pleased to offer you the position of ' + r.designation + ' at Data Static Solution, subject to the following terms and conditions.')
-  ];
-
-  const makeTable = data =>
-    new Table({
-      width: { size: 100, type: WidthType.PERCENTAGE },
-      rows: data.map(([a, b]) =>
-        new TableRow({
-          children: [a, b].map(t =>
-            new TableCell({
-              children: [line(t, true, 18)],
-              width: { size: 50, type: WidthType.PERCENTAGE }
-            })
-          )
-        })
-      )
-    });
-
-  p.push(
-    makeTable(rows),
-    heading('MONTHLY COMPENSATION'),
-    makeTable(comp),
-    line('Incentive eligibility: The incentive is performance-linked and payable against defined productivity, quality, attendance and customer-satisfaction parameters.'),
-    heading('KEY TERMS & CONDITIONS')
+  const xmlFiles = Object.keys(zip.files).filter(
+    name => /^word\/(document|header[0-9]*|footer[0-9]*)\.xml$/.test(name)
   );
 
-  [
-    'Working hours, shifts and weekly offs will be as per the company roster and operational requirements.',
-    'You must complete the prescribed training and comply with company policies, process guidelines and confidentiality requirements.',
-    'The notice period will be 30 days, as per company policy.',
-    'Salary will be processed through the monthly payroll cycle, subject to applicable deductions and statutory requirements.',
-    'Your reporting time will be ' + (r.reporting_time || '10:00 AM') + '; regular working hours will be as per your assigned shift and roster.',
-    'This offer letter is subject to the successful completion and clearance of the required Training Certification.',
-    'If you fail to join by ' + dateFmt(r.joining_deadline || r.date_of_joining) + ' this offer will stand cancelled.'
-  ].forEach(t => p.push(line('• ' + t, false, 18)));
+  for (const fileName of xmlFiles) {
+    let xml = await zip.file(fileName).async('string');
 
-  p.push(
-    line('Please sign below as confirmation of your acceptance. We look forward to welcoming you to Data Static Solution.'),
-    line(''),
-    line('Candidate Signature: __________________________'),
-    line('For DATA STATIC SOLUTION', true),
-    line('Authorized Signatory')
-  );
+    for (const [placeholder, value] of Object.entries(replacements)) {
+      xml = xml.split(placeholder).join(xmlEscape(value));
+    }
 
-  const doc = new Document({
-    sections: [{
-      properties: {
-        page: {
-          margin: {
-            top: 900,
-            right: 900,
-            bottom: 900,
-            left: 900
-          }
-        }
-      },
-      children: p
-    }]
+    zip.file(fileName, xml);
+  }
+
+  return await zip.generateAsync({
+    type: 'blob',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   });
-
-  return await Packer.toBlob(doc);
 }
 
 /* Save employee and offer letter */
 async function saveAndGenerate(r) {
   const missing = validate(r);
-
   if (missing.length) {
     throw new Error('Missing required fields: ' + missing.join(', '));
   }
 
   r.joining_deadline = r.joining_deadline || null;
-
   r.fixed_salary = Number(r.fixed_salary);
   r.incentive = Number(r.incentive || 0);
-  r.maximum_earnings = Number(
-    r.maximum_earnings || r.fixed_salary + r.incentive
-  );
+  r.maximum_earnings = Number(r.maximum_earnings || r.fixed_salary + r.incentive);
 
   const { data: emp, error: ee } = await sb
     .from('employees')
@@ -618,25 +442,19 @@ async function saveAndGenerate(r) {
     });
 
   if (le) throw le;
-
   return { name, blob };
 }
 
 /* Single offer letter */
 $('singleForm').onsubmit = async e => {
   e.preventDefault();
-
   try {
     const r = formObj(e.target);
     const out = await saveAndGenerate(r);
-
     downloadBlob(out.blob, out.name);
-
     msg('singleMsg', 'Word letter created and saved successfully.', 'success');
-
     e.target.reset();
     loadStats();
-
   } catch (err) {
     msg('singleMsg', err.message || String(err), 'error');
   }
@@ -645,11 +463,9 @@ $('singleForm').onsubmit = async e => {
 /* Download file */
 function downloadBlob(blob, name) {
   const a = document.createElement('a');
-
   a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
-
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
@@ -659,39 +475,27 @@ $('downloadSample').onclick = () => {
     'employee_name,offer_date,date_of_joining,joining_deadline,designation,department,process,reporting_to,fixed_salary,incentive,maximum_earnings,reporting_time\n' +
     'Rahul Sharma,2026-12-01,2026-12-05,2026-12-05,Telecaller,Operations,Inbound Customer Support,Team Leader,18000,3000,21000,10:00 AM';
 
-  downloadBlob(
-    new Blob([csv], { type: 'text/csv' }),
-    'DSS_Offer_Letter_Sample.csv'
-  );
+  downloadBlob(new Blob([csv], { type: 'text/csv' }), 'DSS_Offer_Letter_Sample.csv');
 };
 
 /* Read Excel / CSV file */
 $('bulkFile').onchange = async e => {
   const f = e.target.files[0];
-
   parsedRows = [];
   $('generateBulk').disabled = true;
   hide('bulkMsg');
-
   if (!f) return;
 
   try {
     const buf = await f.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array' });
 
-    if (!wb.SheetNames.length) {
-      throw new Error('No worksheet found in this file.');
-    }
+    if (!wb.SheetNames.length) throw new Error('No worksheet found in this file.');
 
     const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-    const rawRows = XLSX.utils.sheet_to_json(sheet, {
-      defval: ''
-    });
-
-    if (!rawRows.length) {
-      throw new Error('No employee data found in the first worksheet.');
-    }
+    if (!rawRows.length) throw new Error('No employee data found in the first worksheet.');
 
     parsedRows = rawRows.map(normalize);
 
@@ -705,21 +509,13 @@ $('bulkFile').onchange = async e => {
     ];
 
     const headers = Object.keys(parsedRows[0]);
-
-    const missingHeaders = requiredHeaders.filter(
-      h => !headers.includes(h)
-    );
+    const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
 
     if (missingHeaders.length) {
       throw new Error('Missing column headers: ' + missingHeaders.join(', '));
     }
 
-    msg(
-      'bulkMsg',
-      parsedRows.length + ' employee rows found. Check your data, then click Generate Word letters.',
-      'success'
-    );
-
+    msg('bulkMsg', parsedRows.length + ' employee rows found. Check your data, then click Generate Word letters.', 'success');
     $('generateBulk').disabled = false;
 
   } catch (err) {
@@ -748,14 +544,8 @@ $('generateBulk').onclick = async () => {
   for (let i = 0; i < parsedRows.length; i++) {
     try {
       const out = await saveAndGenerate(parsedRows[i]);
-
-      zip.file(
-        (i + 1) + '_' + out.name,
-        out.blob
-      );
-
+      zip.file((i + 1) + '_' + out.name, out.blob);
       ok++;
-
     } catch (e) {
       fail.push('Row ' + (i + 2) + ': ' + (e.message || String(e)));
     }
@@ -773,17 +563,11 @@ $('generateBulk').onclick = async () => {
         ? 'Failed rows:\n' + fail.join('\n')
         : 'All rows completed successfully.');
 
-    msg(
-      'bulkMsg',
-      report,
-      fail.length ? 'error' : 'success'
-    );
-
+    msg('bulkMsg', report, fail.length ? 'error' : 'success');
     loadStats();
 
   } catch (err) {
     msg('bulkMsg', 'ZIP creation failed: ' + err.message, 'error');
-
   } finally {
     button.disabled = false;
     button.textContent = 'Generate Word letters';
@@ -813,10 +597,7 @@ async function loadHistory() {
 
   data.forEach(x => {
     const tr = document.createElement('tr');
-
-    const emp = Array.isArray(x.employees)
-      ? x.employees[0]
-      : x.employees;
+    const emp = Array.isArray(x.employees) ? x.employees[0] : x.employees;
 
     [
       emp?.employee_name || '—',
@@ -832,7 +613,6 @@ async function loadHistory() {
 
     const td = document.createElement('td');
     const b = document.createElement('button');
-
     b.className = 'btn secondary';
     b.textContent = 'Download';
 
@@ -855,7 +635,6 @@ async function loadHistory() {
 }
 
 $('refresh').onclick = loadHistory;
-
 init();
 </script>
 
